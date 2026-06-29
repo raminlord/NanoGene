@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمایشگاه پیشرفته نانوژن | NanoGene Advanced Laboratory</title>
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0098b3;
+            --secondary: #7b2fff;
+            --accent: #ff2d95;
+            --bg-dark: #0a0a1a;
+            --bg-card: #111128;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text: #e8e8f0;
+            --text-muted: #a0a0c0;
+            --gradient-1: linear-gradient(135deg, #00d4ff, #7b2fff);
+            --gradient-2: linear-gradient(135deg, #ff2d95, #7b2fff);
+            --gradient-3: linear-gradient(135deg, #00d4ff, #00ff88);
+            --shadow-glow: 0 0 60px rgba(0, 212, 255, 0.15);
+            --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--bg-dark);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-1);
+            border-radius: 10px;
+        }
+
+        body {
+            font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.8;
+            cursor: default;
+            position: relative;
+        }
+
+        /* ============ CUSTOM CURSOR ============ */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            transition: transform 0.1s ease;
+            box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary);
+        }
+        .cursor-ring {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(0, 212, 255, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99998;
+            transition: all 0.15s ease;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+        .cursor-ring.hover {
+            width: 70px;
+            height: 70px;
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(255, 45, 149, 0.5);
+        }
+
+        /* ============ PRELOADER ============ */
+        .preloader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .preloader-content {
+            text-align: center;
+        }
+        .dna-loader {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        .dna-loader span {
+            width: 10px;
+            height: 60px;
+            border-radius: 5px;
+            animation: dnaPulse 1.2s ease-in-out infinite;
+        }
+        .dna-loader span:nth-child(1) {
+            background: #00d4ff;
+            animation-delay: 0s;
+        }
+        .dna-loader span:nth-child(2) {
+            background: #7b2fff;
+            animation-delay: 0.15s;
+        }
+        .dna-loader span:nth-child(3) {
+            background: #ff2d95;
+            animation-delay: 0.3s;
+        }
+        .dna-loader span:nth-child(4) {
+            background: #00ff88;
+            animation-delay: 0.45s;
+        }
+        .dna-loader span:nth-child(5) {
+            background: #ffaa00;
+            animation-delay: 0.6s;
+        }
+        .dna-loader span:nth-child(6) {
+            background: #00d4ff;
+            animation-delay: 0.75s;
+        }
+        @keyframes dnaPulse {
+            0%,
+            100% {
+                transform: scaleY(0.4);
+                opacity: 0.4;
+            }
+            50% {
+                transform: scaleY(1);
+                opacity: 1;
+            }
+        }
+        .preloader-text {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            letter-spacing: 4px;
+            animation: fadeText 1.5s ease-in-out infinite;
+        }
+        @keyframes fadeText {
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ============ PARTICLES CANVAS ============ */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============ NAVIGATION ============ */
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(15, 15, 40, 0.7);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 12px 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            transition: var(--transition);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .navbar.scrolled {
+            top: 8px;
+            padding: 8px 25px;
+            background: rgba(15, 15, 40, 0.9);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+        }
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            padding: 6px 0;
+            white-space: nowrap;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: #fff;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        .nav-cta {
+            background: var(--gradient-1);
+            color: #fff !important;
+            padding: 10px 22px !important;
+            border-radius: 50px;
+            font-weight: 700 !important;
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+            transition: var(--transition) !important;
+        }
+        .nav-cta:hover {
+            box-shadow: 0 12px 35px rgba(0, 212, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        .nav-cta::after {
+            display: none !important;
+        }
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            flex-direction: column;
+            gap: 5px;
+            padding: 5px;
+        }
+        .mobile-toggle span {
+            width: 25px;
+            height: 2px;
+            background: #fff;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        /* ============ HERO SECTION ============ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            padding: 120px 40px 80px;
+            overflow: hidden;
+        }
+        .hero-bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            pointer-events: none;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+        .hero-bg-orb.orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #00d4ff;
+            top: -150px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+        .hero-bg-orb.orb-2 {
+            width: 400px;
+            height: 400px;
+            background: #7b2fff;
+            bottom: -100px;
+            left: -80px;
+            animation-delay: 3s;
+        }
+        .hero-bg-orb.orb-3 {
+            width: 300px;
+            height: 300px;
+            background: #ff2d95;
+            top: 40%;
+            left: 30%;
+            animation-delay: 5s;
+        }
+        @keyframes orbFloat {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(40px, -30px) scale(1.1);
+            }
+            50% {
+                transform: translate(-20px, -60px) scale(0.9);
+            }
+            75% {
+                transform: translate(-40px, 20px) scale(1.05);
+            }
+        }
+        .hero-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-bottom: 25px;
+            animation: fadeInUp 0.8s ease forwards;
+            letter-spacing: 2px;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+        .hero h1 .gradient-text {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero h1 .gradient-text-2 {
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+            opacity: 0;
+            animation-fill-mode: forwards;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.6s forwards;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+        .btn {
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.35);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 15px 45px rgba(0, 212, 255, 0.55);
+            transform: translateY(-3px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.08);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ FLOATING MOLECULES ============ */
+        .floating-molecules {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .molecule {
+            position: absolute;
+            opacity: 0.15;
+            animation: moleculeFloat 12s ease-in-out infinite;
+        }
+        .molecule svg {
+            width: 80px;
+            height: 80px;
+        }
+        .molecule:nth-child(1) {
+            top: 10%;
+            left: 8%;
+            animation-delay: 0s;
+        }
+        .molecule:nth-child(2) {
+            top: 70%;
+            left: 12%;
+            animation-delay: 4s;
+        }
+        .molecule:nth-child(3) {
+            top: 15%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+        .molecule:nth-child(4) {
+            top: 65%;
+            right: 8%;
+            animation-delay: 6s;
+        }
+        .molecule:nth-child(5) {
+            top: 40%;
+            left: 50%;
+            animation-delay: 3s;
+        }
+        @keyframes moleculeFloat {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+            25% {
+                transform: translateY(-30px) rotate(5deg) scale(1.1);
+            }
+            50% {
+                transform: translateY(-15px) rotate(-3deg) scale(0.95);
+            }
+            75% {
+                transform: translateY(-40px) rotate(2deg) scale(1.05);
+            }
+        }
+
+        /* ============ SECTIONS ============ */
+        .section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 40px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+        .section-tag {
+            display: inline-block;
+            font-size: 0.85rem;
+            color: var(--primary);
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+        .section-title .gradient-text {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* ============ ABOUT SECTION ============ */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .about-image-wrapper {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+        .about-image-wrapper img {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-radius: var(--radius);
+            display: block;
+            transition: transform 0.6s ease;
+        }
+        .about-image-wrapper:hover img {
+            transform: scale(1.05);
+        }
+        .about-image-badge {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .about-image-badge .badge-dot {
+            width: 12px;
+            height: 12px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: dotPulse 2s ease-in-out infinite;
+            box-shadow: 0 0 15px #00ff88;
+        }
+        @keyframes dotPulse {
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 15px #00ff88;
+            }
+            50% {
+                opacity: 0.4;
+                box-shadow: 0 0 30px #00ff88;
+            }
+        }
+        .about-text h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+        .about-text p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+        .about-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .about-stat {
+            text-align: center;
+        }
+        .about-stat .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .about-stat .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* ============ SERVICES ============ */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .service-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 35px 30px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.06) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .service-card:hover::before {
+            opacity: 1;
+        }
+        .service-card:hover {
+            border-color: rgba(0, 212, 255, 0.4);
+            transform: translateY(-8px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 212, 255, 0.08);
+        }
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.3);
+        }
+        .service-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .service-card .card-glow {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            filter: blur(50px);
+            opacity: 0;
+            border-radius: 50%;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+        .service-card:hover .card-glow {
+            opacity: 0.25;
+        }
+
+        /* ============ EQUIPMENT SHOWCASE ============ */
+        .equipment-slider {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 20px 0;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+        }
+        .equipment-slider::-webkit-scrollbar {
+            height: 4px;
+        }
+        .equipment-slider::-webkit-scrollbar-thumb {
+            background: var(--gradient-1);
+            border-radius: 10px;
+        }
+        .equipment-card {
+            min-width: 320px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            scroll-snap-align: start;
+            transition: var(--transition);
+            flex-shrink: 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .equipment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+        .equipment-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        .equipment-card-body {
+            padding: 20px;
+        }
+        .equipment-card-body h4 {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .equipment-card-body p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ============ TESTIMONIALS ============ */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .testimonial-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 30px;
+            transition: var(--transition);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .testimonial-card:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+            transform: translateY(-5px);
+        }
+        .testimonial-stars {
+            color: #ffaa00;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        .testimonial-card p {
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .testimonial-author img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+        .testimonial-author strong {
+            display: block;
+            font-size: 0.95rem;
+        }
+        .testimonial-author span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ============ CONTACT SECTION ============ */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: start;
+        }
+        .contact-info h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+        .contact-info p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            font-size: 1rem;
+        }
+        .contact-detail .contact-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .contact-form {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 35px;
+            box-shadow: var(--shadow-card);
+        }
+        .contact-form input,
+        .contact-form textarea,
+        .contact-form select {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            outline: none;
+        }
+        .contact-form input:focus,
+        .contact-form textarea:focus,
+        .contact-form select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+        .contact-form textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+        .contact-form select option {
+            background: var(--bg-dark);
+            color: #fff;
+        }
+        .contact-form .btn {
+            width: 100%;
+            justify-content: center;
+            font-size: 1.05rem;
+        }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            background: rgba(10, 10, 30, 0.8);
+            border-top: 1px solid var(--glass-border);
+            padding: 50px 40px 30px;
+            position: relative;
+            z-index: 1;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 35px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .footer-col h4 {
+            font-weight: 700;
+            margin-bottom: 18px;
+            font-size: 1.1rem;
+        }
+        .footer-col a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        .footer-col a:hover {
+            color: var(--primary);
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            max-width: 1300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ============ SCROLL REVEAL ============ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 968px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .section {
+                padding: 60px 20px;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            .about-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+            .navbar {
+                gap: 15px;
+                padding: 10px 20px;
+                border-radius: 40px;
+            }
+            .nav-links {
+                gap: 10px;
+            }
+            .nav-links a {
+                font-size: 0.8rem;
+            }
+            .nav-cta {
+                padding: 8px 16px !important;
+                font-size: 0.8rem !important;
+            }
+            .about-stats {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+        }
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .mobile-toggle {
+                display: flex;
+            }
+            .navbar {
+                gap: 10px;
+                padding: 10px 16px;
+            }
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .equipment-card {
+                min-width: 260px;
+            }
+            .section-title {
+                font-size: 1.6rem;
+            }
+            .cursor-dot,
+            .cursor-ring {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== PRELOADER ==================== -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="dna-loader">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p class="preloader-text">در حال بارگذاری...</p>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM CURSOR ==================== -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- ==================== PARTICLES CANVAS ==================== -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ==================== NAVIGATION ==================== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-logo">🧬 NanoGene</div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">خانه</a></li>
+            <li><a href="#about">درباره ما</a></li>
+            <li><a href="#services">خدمات</a></li>
+            <li><a href="#equipment">تجهیزات</a></li>
+            <li><a href="#testimonials">نظرات</a></li>
+            <li><a href="#contact" class="nav-cta">تماس با ما</a></li>
+        </ul>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="منو">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero" id="home">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-bg-orb orb-3"></div>
+        <div class="floating-molecules">
+            <div class="molecule">
+                <svg viewBox="0 0 80 80"><circle cx="20" cy="40" r="10" fill="#00d4ff"/><circle cx="60" cy="25" r="8" fill="#7b2fff"/><circle cx="55" cy="55" r="9" fill="#ff2d95"/><line x1="28" y1="35" x2="52" y2="28" stroke="#ffffff44" stroke-width="2"/><line x1="28" y1="42" x2="48" y2="50" stroke="#ffffff44" stroke-width="2"/></svg>
+            </div>
+            <div class="molecule">
+                <svg viewBox="0 0 80 80"><circle cx="15" cy="30" r="8" fill="#ffaa00"/><circle cx="55" cy="20" r="10" fill="#00d4ff"/><circle cx="50" cy="55" r="7" fill="#7b2fff"/><circle cx="20" cy="60" r="9" fill="#00ff88"/><line x1="22" y1="33" x2="47" y2="24" stroke="#ffffff44" stroke-width="2"/><line x1="22" y1="36" x2="44" y2="50" stroke="#ffffff44" stroke-width="2"/></svg>
+            </div>
+            <div class="molecule">
+                <svg viewBox="0 0 80 80"><circle cx="25" cy="25" r="9" fill="#ff2d95"/><circle cx="60" cy="35" r="8" fill="#00d4ff"/><circle cx="35" cy="55" r="10" fill="#7b2fff"/><line x1="32" y1="30" x2="52" y2="37" stroke="#ffffff44" stroke-width="2"/><line x1="30" y1="33" x2="40" y2="48" stroke="#ffffff44" stroke-width="2"/></svg>
+            </div>
+            <div class="molecule">
+                <svg viewBox="0 0 80 80"><circle cx="15" cy="45" r="7" fill="#00ff88"/><circle cx="50" cy="30" r="10" fill="#ffaa00"/><circle cx="55" cy="60" r="8" fill="#00d4ff"/><line x1="22" y1="43" x2="42" y2="35" stroke="#ffffff44" stroke-width="2"/><line x1="22" y1="48" x2="47" y2="55" stroke="#ffffff44" stroke-width="2"/></svg>
+            </div>
+            <div class="molecule">
+                <svg viewBox="0 0 80 80"><circle cx="30" cy="20" r="8" fill="#7b2fff"/><circle cx="60" cy="45" r="9" fill="#ff2d95"/><circle cx="30" cy="58" r="8" fill="#00d4ff"/><line x1="37" y1="25" x2="52" y2="42" stroke="#ffffff44" stroke-width="2"/><line x1="35" y1="28" x2="37" y2="52" stroke="#ffffff44" stroke-width="2"/></svg>
+            </div>
+        </div>
+        <div class="hero-content">
+            <span class="hero-badge">🔬 پیشرفته‌ترین آزمایشگاه کشور</span>
+            <h1>
+                آینده <span class="gradient-text">علم</span> و
+                <span class="gradient-text-2">سلامت</span><br>از اینجا شروع می‌شود
+            </h1>
+            <p>با بهره‌گیری از جدیدترین فناوری‌های روز دنیا، دقیق‌ترین نتایج آزمایشگاهی را در کوتاه‌ترین زمان ممکن به شما ارائه می‌دهیم.</p>
+            <div class="hero-buttons">
+                <a href="#contact" class="btn btn-primary">📋 درخواست آزمایش</a>
+                <a href="#services" class="btn btn-outline">🔍 مشاهده خدمات</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ABOUT SECTION ==================== -->
+    <section class="section" id="about">
+        <div class="section-header reveal">
+            <span class="section-tag">درباره ما</span>
+            <h2 class="section-title">آزمایشگاه <span class="gradient-text">نانوژن</span> را بشناسید</h2>
+            <p class="section-subtitle">ما با بیش از ۱۵ سال تجربه، پیشرو در ارائه خدمات تشخیصی و پژوهشی پیشرفته هستیم.</p>
+        </div>
+        <div class="about-grid">
+            <div class="about-image-wrapper reveal">
+                <img src="https://images.unsplash.com/photo-1581093588401-fbb62a02f120?w=800&q=80"
+                alt="آزمایشگاه پیشرفته نانوژن" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1579154204601-01588f351e67?w=800&q=80'">
+                <div class="about-image-badge">
+                    <span class="badge-dot"></span> فعال و در حال خدمت‌رسانی
+                </div>
+            </div>
+            <div class="about-text reveal">
+                <h3>پیشرو در <span class="gradient-text">تشخیص مولکولی</span></h3>
+                <p>آزمایشگاه نانوژن با بهره‌گیری از تکنولوژی‌های پیشرفته‌ای چون PCR Real-Time، توالی‌یابی نسل جدید (NGS) و طیف‌سنجی جرمی، دقیق‌ترین نتایج را در زمینه‌های ژنتیک، پاتولوژی و بیوشیمی ارائه می‌دهد.</p>
+                <p>تیم متخصص ما متشکل از دکترای علوم آزمایشگاهی، زیست‌شناسان مولکولی و تکنسین‌های مجرب، آماده ارائه خدمات با بالاترین استانداردهای بین‌المللی است.</p>
+                <div class="about-stats">
+                    <div class="about-stat">
+                        <div class="stat-number" data-count="15000">0</div>
+                        <div class="stat-label">آزمایش موفق</div>
+                    </div>
+                    <div class="about-stat">
+                        <div class="stat-number" data-count="50">0</div>
+                        <div class="stat-label">متخصص</div>
+                    </div>
+                    <div class="about-stat">
+                        <div class="stat-number" data-count="15">0</div>
+                        <div class="stat-label">سال تجربه</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SERVICES SECTION ==================== -->
+    <section class="section" id="services" style="background: rgba(255,255,255,0.01);">
+        <div class="section-header reveal">
+            <span class="section-tag">خدمات ما</span>
+            <h2 class="section-title">طیف کامل <span class="gradient-text">خدمات آزمایشگاهی</span></h2>
+            <p class="section-subtitle">از آزمایشات روتین تا پیشرفته‌ترین تست‌های ژنتیکی</p>
+        </div>
+        <div class="services-grid">
+            <div class="service-card reveal">
+                <div class="service-icon">🧬</div>
+                <h3>ژنتیک مولکولی</h3>
+                <p>توالی‌یابی DNA، تشخیص جهش‌های ژنتیکی، آزمایشات پیش از تولد و غربالگری سرطان‌های ارثی.</p>
+                <div class="card-glow"></div>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">🩸</div>
+                <h3>هماتولوژی پیشرفته</h3>
+                <p>شمارش کامل سلول‌های خونی، بررسی مغز استخوان، تشخیص کم‌خونی‌ها و اختلالات انعقادی.</p>
+                <div class="card-glow"></div>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">🦠</div>
+                <h3>میکروبیولوژی</h3>
+                <p>کشت و شناسایی باکتری‌ها، تست حساسیت آنتی‌بیوتیکی و تشخیص عفونت‌های ویروسی با PCR.</p>
+                <div class="card-glow"></div>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">🔬</div>
+                <h3>پاتولوژی دیجیتال</h3>
+                <p>اسکن دیجیتال بافت‌ها، تحلیل با هوش مصنوعی و تشخیص دقیق ضایعات سرطانی.</p>
+                <div class="card-glow"></div>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">💊</div>
+                <h3>فارماکوژنتیک</h3>
+                <p>بررسی تأثیر ژنتیک بر پاسخ به داروها و شخصی‌سازی درمان برای هر بیمار.</p>
+                <div class="card-glow"></div>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">🧪</div>
+                <h3>بیوشیمی بالینی</h3>
+                <p>اندازه‌گیری آنزیم‌ها، هورمون‌ها، الکترولیت‌ها و مارکرهای تومورال با دقت فوق‌العاده.</p>
+                <div class="card-glow"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== EQUIPMENT SECTION ==================== -->
+    <section class="section" id="equipment">
+        <div class="section-header reveal">
+            <span class="section-tag">تجهیزات</span>
+            <h2 class="section-title">پیشرفته‌ترین <span class="gradient-text">دستگاه‌های روز دنیا</span></h2>
+            <p class="section-subtitle">سرمایه‌گذاری بر روی بهترین تجهیزات برای دقیق‌ترین نتایج</p>
+        </div>
+        <div class="equipment-slider reveal">
+            <div class="equipment-card">
+                <img src="https://images.unsplash.com/photo-1582719471384-894fbb4cb074?w=600&q=80"
+                alt="دستگاه PCR" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1579154204843-e89bbbba8a0b?w=600&q=80'">
+                <div class="equipment-card-body">
+                    <h4>Real-Time PCR System</h4>
+                    <p>دستگاه واکنش زنجیره‌ای پلیمراز با قابلیت تشخیص ۹۶ نمونه همزمان</p>
+                </div>
+            </div>
+            <div class="equipment-card">
+                <img src="https://images.unsplash.com/photo-1581093458791-9d5cd4b4f2b7?w=600&q=80"
+                alt="میکروسکوپ الکترونی" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1579154204843-e89bbbba8a0b?w=600&q=80'">
+                <div class="equipment-card-body">
+                    <h4>میکروسکوپ الکترونی</h4>
+                    <p>بزرگنمایی تا ۵۰۰,۰۰۰ برابر برای مشاهده ساختارهای سلولی</p>
+                </div>
+            </div>
+            <div class="equipment-card">
+                <img src="https://images.unsplash.com/photo-1581093588401-fbb62a02f120?w=600&q=80"
+                alt="طیف‌سنج جرمی" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1579154204843-e89bbbba8a0b?w=600&q=80'">
+                <div class="equipment-card-body">
+                    <h4>طیف‌سنج جرمی (Mass Spec)</h4>
+                    <p>تحلیل دقیق ترکیبات شیمیایی با حساسیت در حد نانوگرم</p>
+                </div>
+            </div>
+            <div class="equipment-card">
+                <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?w=600&q=80"
+                alt="سیستم NGS" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1579154204843-e89bbbba8a0b?w=600&q=80'">
+                <div class="equipment-card-body">
+                    <h4>Next-Generation Sequencer</h4>
+                    <p>توالی‌یابی کامل ژنوم در کمتر از ۲۴ ساعت</p>
+                </div>
+            </div>
+            <div class="equipment-card">
+                <img src="https://images.unsplash.com/photo-1582719471384-894fbb4cb074?w=600&q=80"
+                alt="اسکنر دیجیتال" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1579154204843-e89b 5bbba8a0b?w=600&q=80'">
+                <div class="equipment-card-body">
+                    <h4>اسکنر پاتولوژی دیجیتال</h4>
+                    <p>اسکن لام‌های بافتی با رزولوشن ۴۰x و تحلیل هوش مصنوعی</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TESTIMONIALS SECTION ==================== -->
+    <section class="section" id="testimonials" style="background: rgba(255,255,255,0.01);">
+        <div class="section-header reveal">
+            <span class="section-tag">نظرات مراجعین</span>
+            <h2 class="section-title">اعتماد <span class="gradient-text">پزشکان و بیماران</span></h2>
+            <p class="section-subtitle">رضایت مشتریان، بزرگترین افتخار ماست</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card reveal">
+                <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+                <p>"دقت و سرعت آزمایشگاه نانوژن واقعاً تحسین‌برانگیزه. نتایج ژنتیکی بیمارم رو در کمتر از ۴۸ ساعت دریافت کردم. به‌عنوان پزشک، کاملاً بهشون اعتماد دارم."</p>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&q=80"
+                    alt="دکتر مرادی" loading="lazy"
+                    onerror="this.style.background='#333'">
+                    <div><strong>دکتر سارا مرادی</strong><span>متخصص ژنتیک پزشکی</span></div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+                <p>"برای آزمایش غربالگری بارداری مراجعه کردم. برخورد پرسنل عالی بود، محیط کاملاً استریل و مدرن، و جواب آزمایش خیلی سریع آماده شد. واقعاً راضی بودم."</p>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&q=80"
+                    alt="مریم حسینی" loading="lazy"
+                    onerror="this.style.background='#333'">
+                    <div><strong>مریم حسینی</strong><span>مراجعه‌کننده</span></div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+                <p>"به‌عنوان یک محقق، همکاری با آزمایشگاه نانوژن برام یه تجربه فوق‌العاده بود. تجهیزاتشون واقعاً در سطح جهانی هست و تیمشون بسیار حرفه‌ای و پاسخگو."</p>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80"
+                    alt="دکتر رضایی" loading="lazy"
+                    onerror="this.style.background='#333'">
+                    <div><strong>دکتر علی رضایی</strong><span>پژوهشگر زیست‌فناوری</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CONTACT SECTION ==================== -->
+    <section class="section" id="contact">
+        <div class="section-header reveal">
+            <span class="section-tag">تماس با ما</span>
+            <h2 class="section-title">با ما <span class="gradient-text">در ارتباط باشید</span></h2>
+            <p class="section-subtitle">برای مشاوره رایگان و تعیین وقت آزمایش با ما تماس بگیرید</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-info reveal">
+                <h3>اطلاعات <span class="gradient-text">تماس</span></h3>
+                <p>ما آماده پاسخگویی به سوالات شما هستیم. از طریق راه‌های زیر با ما در ارتباط باشید:</p>
+                <div class="contact-detail">
+                    <div class="contact-icon">📍</div>
+                    <span>تهران، خیابان ولیعصر، بالاتر از پارک وی، ساختمان پزشکان نور، طبقه ۵</span>
+                </div>
+                <div class="contact-detail">
+                    <div class="contact-icon">📞</div>
+                    <span>۰۲۱-۸۸۷۶۵۴۳۲ | ۰۹۱۲۳۴۵۶۷۸۹</span>
+                </div>
+                <div class="contact-detail">
+                    <div class="contact-icon">✉️</div>
+                    <span>info@nanogene-lab.com</span>
+                </div>
+                <div class="contact-detail">
+                    <div class="contact-icon">🕐</div>
+                    <span>شنبه تا پنجشنبه: ۷ صبح تا ۹ شب | جمعه: ۹ صبح تا ۲ بعدازظهر</span>
+                </div>
+            </div>
+            <form class="contact-form reveal" id="contactForm">
+                <input type="text" placeholder="نام و نام خانوادگی *" required>
+                <input type="tel" placeholder="شماره تماس *" required>
+                <input type="email" placeholder="آدرس ایمیل">
+                <select required>
+                    <option value="" disabled selected>نوع خدمت مورد نظر</option>
+                    <option>آزمایش ژنتیک</option>
+                    <option>آزمایش خون</option>
+                    <option>پاتولوژی</option>
+                    <option>میکروبیولوژی</option>
+                    <option>مشاوره تخصصی</option>
+                    <option>سایر</option>
+                </select>
+                <textarea placeholder="پیام شما..."></textarea>
+                <button type="submit" class="btn btn-primary">📨 ارسال پیام</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>🧬 نانوژن</h4>
+                <p style="color:var(--text-muted);font-size:0.9rem;">پیشرفته‌ترین آزمایشگاه تشخیصی و پژوهشی کشور با استانداردهای بین‌المللی</p>
+            </div>
+            <div class="footer-col">
+                <h4>دسترسی سریع</h4>
+                <a href="#home">خانه</a>
+                <a href="#about">درباره ما</a>
+                <a href="#services">خدمات</a>
+                <a href="#equipment">تجهیزات</a>
+            </div>
+            <div class="footer-col">
+                <h4>خدمات برجسته</h4>
+                <a href="#services">ژنتیک مولکولی</a>
+                <a href="#services">پاتولوژی دیجیتال</a>
+                <a href="#services">فارماکوژنتیک</a>
+                <a href="#services">میکروبیولوژی</a>
+            </div>
+            <div class="footer-col">
+                <h4>مجوزها و گواهی‌نامه‌ها</h4>
+                <a href="#">ISO 15189</a>
+                <a href="#">گواهی وزارت بهداشت</a>
+                <a href="#">CAP Accreditation</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © ۲۰۲۶ آزمایشگاه نانوژن. تمامی حقوق محفوظ است. | طراحی و توسعه با ❤️
+        </div>
+    </footer>
+
+    <script>
+        // ==================== PRELOADER ====================
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 1500);
+        });
+
+        // ==================== CUSTOM CURSOR ====================
+        const cursorDot = document.getElementById('cursorDot');
+        const cursorRing = document.getElementById('cursorRing');
+        let mouseX = 0,
+            mouseY = 0;
+        let ringX = 0,
+            ringY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX - 4 + 'px';
+            cursorDot.style.top = mouseY - 4 + 'px';
+        });
+
+        function animateRing() {
+            ringX += (mouseX - ringX) * 0.2;
+            ringY += (mouseY - ringY) * 0.2;
+            cursorRing.style.left = ringX - 20 + 'px';
+            cursorRing.style.top = ringY - 20 + 'px';
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        // Hover effect on interactive elements
+        const hoverTargets = document.querySelectorAll(
+            'a, button, .btn, input, textarea, select, .service-card, .equipment-card, .testimonial-card');
+        hoverTargets.forEach(el => {
+            el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
+        });
+
+        // Hide cursor on touch devices
+        if ('ontouchstart' in window) {
+            cursorDot.style.display = 'none';
+            cursorRing.style.display = 'none';
+        }
+
+        // ==================== PARTICLES ====================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let canvasW, canvasH;
+
+        function resizeCanvas() {
+            canvasW = canvas.width = window.innerWidth;
+            canvasH = canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvasH;
+            }
+            reset() {
+                this.x = Math.random() * canvasW;
+                this.y = -10;
+                this.size = Math.random() * 2.5 + 0.8;
+                this.speedY = Math.random() * 0.6 + 0.2;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.hue = Math.random() < 0.5 ? 195 : 265;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y > canvasH + 10) {
+                    this.reset();
+                    this.y = -10;
+                }
+                if (this.x < -10) this.x = canvasW + 10;
+                if (this.x > canvasW + 10) this.x = -10;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 80%, 60%, ${this.opacity})`;
+                ctx.fill();
+                // Glow
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 80%, 60%, ${this.opacity * 0.15})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 70; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvasW, canvasH);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0,212,255,${0.06 * (1 - dist/100)})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ==================== NAVBAR SCROLL EFFECT ====================
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // ==================== MOBILE TOGGLE ====================
+        const mobileToggle = document.getElementById('mobileToggle');
+        const navLinks = document.getElementById('navLinks');
+        mobileToggle.addEventListener('click', () => {
+            if (navLinks.style.display === 'flex') {
+                navLinks.style.display = 'none';
+            } else {
+                navLinks.style.display = 'flex';
+                navLinks.style.flexDirection = 'column';
+                navLinks.style.position = 'absolute';
+                navLinks.style.top = '70px';
+                navLinks.style.left = '20px';
+                navLinks.style.right = '20px';
+                navLinks.style.background = 'rgba(15,15,40,0.95)';
+                navLinks.style.backdropFilter = 'blur(20px)';
+                navLinks.style.borderRadius = '20px';
+                navLinks.style.padding = '25px';
+                navLinks.style.gap = '15px';
+                navLinks.style.border = '1px solid rgba(255,255,255,0.1)';
+                navLinks.style.boxShadow = '0 20px 50px rgba(0,0,0,0.5)';
+            }
+        });
+
+        // Close mobile menu on link click
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 640) {
+                    navLinks.style.display = 'none';
+                }
+            });
+        });
+
+        // ==================== SCROLL REVEAL ====================
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ==================== COUNTER ANIMATION ====================
+        const statNumbers = document.querySelectorAll('.stat-number');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseInt(el.getAttribute('data-count'));
+                    const duration = 2000;
+                    const startTime = performance.now();
+
+                    function updateCounter(currentTime) {
+                        const elapsed = currentTime - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        el.textContent = Math.floor(eased * target).toLocaleString(
+                        'fa-IR') + (target >= 1000 ? '+' : '');
+                        if (progress < 1) {
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            el.textContent = target.toLocaleString('fa-IR') + (target >= 1000 ? '+' : '');
+                        }
+                    }
+                    requestAnimationFrame(updateCounter);
+                    counterObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        statNumbers.forEach(el => counterObserver.observe(el));
+
+        // ==================== CONTACT FORM ====================
+        const contactForm = document.getElementById('contactForm');
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = contactForm.querySelector('button');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ پیام با موفقیت ارسال شد!';
+            btn.style.background = 'linear-gradient(135deg, #00ff88, #00d4ff)';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+                contactForm.reset();
+            }, 3000);
+        });
+
+        // ==================== SMOOTH SCROLL FOR ALL LINKS ====================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        console.log('%c🧬 آزمایشگاه نانوژن | NanoGene Lab %c🚀',
+            'font-size:1.5em;color:#00d4ff;', 'font-size:1em;color:#ff2d95;');
+        console.log('%cبهترین و شیک‌ترین سایت آزمایشگاهی آماده است! ✨',
+            'color:#7b2fff;font-size:1.1em;');
+    </script>
+</body>
+</html>
